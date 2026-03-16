@@ -35,7 +35,7 @@ function FrontendLayout() {
         </ul>
       </header>
 
-      <main className="container mt-4">
+      <main className="mt-4">
     
         <Outlet />
       </main>

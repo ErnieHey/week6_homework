@@ -20,6 +20,7 @@ const INITIAL_TEMPLATE_DATA = {
   description: "",
   content: "",
   is_enabled: false,
+  is_recommend: false,
   imageUrl: "",
   imagesUrl: [],
 };
@@ -142,6 +143,7 @@ function App() {
         origin_price: Number(templateProduct.origin_price),
         price: Number(templateProduct.price),
         is_enabled: templateProduct.is_enabled ? 1 : 0,
+        is_recommend: templateProduct.is_recommend ? 1 : 0,
         imagesUrl: templateProduct.imagesUrl ? templateProduct.imagesUrl.filter((url) => url !== "") : [],
       },
     };
@@ -151,6 +153,7 @@ function App() {
       getProducts();
       closeModal();
     } catch (error) {
+      console.log("錯誤內容:", error.response?.data);
       alert(error.response?.data.message || "更新失敗");
     }
   };
@@ -164,7 +167,7 @@ function App() {
     }
   }
   const handleLogout = () => {
-    document.cookie = "hexToken=; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
+    document.cookie = "hexToken=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/";
     delete axios.defaults.headers.common["Authorization"];
     setFormData({
       username: "",
@@ -203,17 +206,21 @@ function App() {
       bsModal.current = new bootstrap.Modal(productModalRef.current, {
         keyboard: false,
       });
+      productModalRef.current.addEventListener("hidden.bs.modal", () => {
+        document.activeElement?.blur();
+      });
     }
 
     if (token) {
       axios.defaults.headers.common['Authorization'] = token;
-      //checkLogin();
+      checkLogin();
     }
   }, []);
 
 
   const openModal = (type, product) => {
 
+    document.activeElement.blur();
     setModalType(type);
     setTemplateProduct((pre) => ({
       ...INITIAL_TEMPLATE_DATA,
@@ -226,6 +233,7 @@ function App() {
   const closeModal = () => {
     if (bsModal.current) {
       bsModal.current.hide();
+      document.activeElement.blur();
     }
   };
 
@@ -285,7 +293,8 @@ function App() {
                 <th scope="col">產品名稱</th>
                 <th scope="col">原價</th>
                 <th scope="col">售價</th>
-                <th scope="col">是否啟用</th>
+                <th scope="col">推薦</th>
+                <th scope="col">啟用</th>
                 <th scope="col">編輯</th>
               </tr>
             </thead>
@@ -297,6 +306,9 @@ function App() {
                     <th scope="row">{product.title}</th>
                     <td>{product.origin_price}</td>
                     <td>{product.price}</td>
+                    <td>{product.is_recommend ? (
+                      <span className="text-primary fw-bold"> 推薦 </span>
+                    ) : (<span className="text-secondary">--</span>)}</td>
                     <td className={`${product.is_enabled && "text-success"}`}>{product.is_enabled ? "啟用" : "未啟用"}</td>
                     <td className="text-center">
                       <div className="d-flex justify-content-center gap-2">
@@ -324,8 +336,7 @@ function App() {
         ref={productModalRef}
         className="modal fade"
         id="productModal"
-        tabIndex="-1"
-        aria-hidden="true">
+      >
         <ProductModal
           modalType={modalType}
           templateProduct={templateProduct}

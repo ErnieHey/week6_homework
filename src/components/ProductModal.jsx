@@ -1,3 +1,4 @@
+
 function ProductModal({
     modalType,
     templateProduct,
@@ -216,6 +217,21 @@ function ProductModal({
                             是否啟用
                           </label>
                         </div>
+                        <div className="mb-3">
+                      <div className="form-check">
+                        <input
+                          name="is_recommend"
+                          type="checkbox"
+                          className="form-check-input"
+                          id="is_recommend"
+                          checked={!!templateProduct.is_recommend}
+                          onChange={handleModalInputChange}
+                        />
+                        <label className="form-check-label" htmlFor="is_recommend">
+                          是否推薦
+                        </label>
+                      </div>
+                    </div>
                       </div>
                     </div>
                   </div>
@@ -235,7 +251,7 @@ function ProductModal({
                   <button
                     type="button"
                     className="btn btn-outline-secondary"
-                    data-bs-dismiss="modal"
+                     data-bs-dismiss="modal"
                     onClick={() => closeModal()}
                   >
                     取消
@@ -257,4 +273,4 @@ function ProductModal({
     );
 }
 
-export default ProductModal
+export default ProductModal;

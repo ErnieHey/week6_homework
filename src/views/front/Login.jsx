@@ -1,11 +1,14 @@
 import { useState } from "react";
 import axios from "axios";
 import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router";
 
 const API_BASE = import.meta.env.VITE_API_BASE;
 const API_PATH = import.meta.env.VITE_API_PATH;
 
 function Login({ setIsAuth, checkLogin }) {
+
+const navigate = useNavigate();
 
 
   const {
@@ -30,6 +33,8 @@ function Login({ setIsAuth, checkLogin }) {
       const { token, expired } = response.data;
       document.cookie = `hexToken=${token};expires=${new Date(expired * 1000)}; path=/`;
       axios.defaults.headers.common["Authorization"] = token;
+
+      navigate("/admin/products");
 
       alert("登入成功！");
       setIsAuth(true);
